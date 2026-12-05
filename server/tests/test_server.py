@@ -4,6 +4,7 @@ import os
 import unittest
 from unittest.mock import patch
 
+import server
 from server import app, _message_capacity, _messages
 
 
@@ -76,6 +77,15 @@ class AccessControlTests(unittest.TestCase):
                 headers={"Authorization": "Bearer test-secret"},
             )
         self.assertEqual(response.status_code, 413)
+
+
+class StartupValidationTests(unittest.TestCase):
+    def test_short_token_is_rejected_for_lan_binding(self):
+        with patch.dict(os.environ, {"CYD_API_TOKEN": "short"}), patch(
+            "sys.argv", ["server.py"]
+        ):
+            with self.assertRaises(SystemExit):
+                server.main()
 
 
 if __name__ == "__main__":
