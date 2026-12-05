@@ -187,10 +187,9 @@ def main() -> None:
     except ValueError:
         bind_is_loopback = args.host.lower() == "localhost"
 
-    if not bind_is_loopback and not token:
+    if not bind_is_loopback and len(token) < 24:
         parser.error(
-            "CYD_API_TOKEN is required when binding to a LAN address; "
-            "set a long random token before starting the server"
+            "CYD_API_TOKEN (at least 24 characters) is required for LAN binding"
         )
     if args.debug and not bind_is_loopback:
         parser.error("--debug is only allowed on loopback addresses")
