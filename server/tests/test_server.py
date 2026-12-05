@@ -88,8 +88,9 @@ class StartupValidationTests(unittest.TestCase):
                 server.main()
 
     def test_short_token_is_rejected_for_remote_clients(self):
+        client = app.test_client()
         with patch.dict(os.environ, {"CYD_API_TOKEN": "short"}):
-            response = self.client.get(
+            response = client.get(
                 "/health", environ_base={"REMOTE_ADDR": "192.168.1.20"},
                 headers={"Authorization": "Bearer short"},
             )
