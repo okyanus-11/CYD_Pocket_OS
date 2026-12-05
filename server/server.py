@@ -69,6 +69,9 @@ def require_local_or_authenticated_access():
     configured_token = os.getenv("CYD_API_TOKEN", "")
     supplied = request.headers.get("Authorization", "")
     if configured_token:
+        # Enforce the same minimum when hosted by WSGI, which bypasses CLI checks.
+        if len(configured_token) < 24 and not _is_loopback(request.remote_addr):
+            return jsonify(ok=False, error="server administrator must configure a token of at least 24 characters"), 503
         expected = f"Bearer {configured_token}"
         if not hmac.compare_digest(supplied, expected):
             return jsonify(ok=False, error="valid bearer token required"), 401
